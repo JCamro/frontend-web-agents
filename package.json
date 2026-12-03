@@ -1,0 +1,14 @@
+{
+  "name": "agentesweb",
+  "version": "0.1.0",
+  "description": "Design kit for AI agents: design skills, specialized agents and a one-command setup.",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "agentesweb": "./cli.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "UNLICENSED"
+}

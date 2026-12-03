@@ -1,0 +1,6 @@
+{
+  "name": "design-kit",
+  "version": "0.1.0",
+  "description": "Design kit for web interfaces: 12 specialized agents (brief, references, direction, landing, SaaS UI, components, motion, critic, audit, documenter, installer, updater), a design method skill, and one-command project setup.",
+  "keywords": ["design", "web", "landing", "saas", "ui", "agents", "skills"]
+}

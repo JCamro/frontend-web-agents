@@ -1,0 +1,8 @@
+# Local test folders and tool state: not part of the kit
+pruebaAgente/
+prueba-*/
+.atl/
+.claude/
+.design/
+node_modules/
+*.log
