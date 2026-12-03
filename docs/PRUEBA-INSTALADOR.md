@@ -67,7 +67,7 @@ Prueba extra: el agente aplicó la instrucción corregida sin reiniciar la sesi�
 | Kit **copiado a otra ubicación**, instalado en un proyecto Vue vía el agente | Pasa. Copió las 5 skills, los 4 documentos en `.design/kit/` y los agentes de Impeccable, sin hooks |
 | El agente usa la carpeta del kit que le pasa quien lo llama (no la de `~/.claude/agentesweb.json`) | Pasa. Confirmó que sus instrucciones no contienen rutas de un equipo |
 
-**No se pudo probar:** una sesión real que cargue el plugin y ejecute `/design-kit:install`. La CLI de Claude lanzada desde la sesión de pruebas respondió "Not logged in". Tampoco se probó instalar desde GitHub, porque el kit aún no está publicado.
+**No se pudo probar:** una sesión real que cargue el plugin y ejecute `/design-kit:install`. La CLI de Claude lanzada desde la sesión de pruebas respondió "Not logged in". Esta ronda tampoco probó la instalación desde GitHub: todas las pruebas usaron una copia local.
 
 **Incidente:** la primera ejecución del agente en esta ronda cargó una versión anterior de su definición (todavía con la ruta vieja). Se repitió y la segunda cargó la nueva. Si editas un agente y no ves el cambio, vuelve a lanzarlo.
 

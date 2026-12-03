@@ -18,7 +18,7 @@ Sirve para proyectos nuevos y para proyectos que ya existen.
 ## 2. Cómo está organizado
 
 ```
-agentesWEB/
+frontend-web-agents/
 ├── .claude-plugin/
 │   ├── plugin.json              Manifiesto del plugin "design-kit"
 │   └── marketplace.json         Marketplace "agentesweb" (lista el plugin)
@@ -39,8 +39,7 @@ agentesWEB/
 └── docs/
     ├── MANUAL.md                Este archivo
     ├── PRUEBA-INSTALADOR.md     Qué se probó y qué resultó
-    ├── CAMBIOS.md               Registro de cambios
-    └── analisis-diseno-web.md   Informe inicial (histórico)
+    └── CAMBIOS.md               Registro de cambios
 ```
 
 ## 3. Cómo cada pieza encuentra sus archivos (portabilidad)
@@ -63,16 +62,14 @@ Para el instalador de Impeccable: guarda un programa de apoyo en `~/.impeccable`
 ### 4.1 El kit, una vez por equipo (clonando desde GitHub)
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-cd REPO
+git clone https://github.com/JCamro/frontend-web-agents.git
+cd frontend-web-agents
 node cli.mjs init
 ```
 
-`OWNER/REPO` es el repositorio donde se publique el kit (hoy el repositorio local tiene 0 commits y ningún remoto).
-
 `init` copia los 12 agentes a `~/.claude/agents/` y guarda dónde está el clon en `~/.claude/agentesweb.json`. `--dry-run` muestra qué haría sin copiar nada, y `--to <carpeta>` copia a otra carpeta. Para actualizar el kit: `git pull` y `node cli.mjs init`.
 
-Opcional: el plugin, desde el mismo clon (`claude plugin marketplace add ./REPO` y `claude plugin install design-kit@agentesweb`). `npx` queda para más adelante; ya funciona con una carpeta local (`npx <ruta> init`).
+Como alternativa a `init`, instala el plugin desde la carpeta que contiene el clon: `claude plugin marketplace add ./frontend-web-agents` y `claude plugin install design-kit@agentesweb`. El paquete no se distribuye en npm; con un clon local se probó `npx <ruta-al-clon> doctor`.
 
 ### 4.2 En cada proyecto: solo lo necesario
 
@@ -204,10 +201,10 @@ Cada agente declara su modelo en la línea `model:` de su archivo. Los valores v
 
 | Vía | Estado | Qué falta |
 |---|---|---|
-| Plugin de Claude Code | Manifiestos válidos (`claude plugin validate`). Instalado y desinstalable en una configuración aislada | Publicar el repositorio. Probar una sesión real que cargue el plugin |
+| Plugin de Claude Code | Manifiestos válidos (`claude plugin validate`). Instalado y desinstalable en una configuración aislada | Probar una sesión real que cargue el plugin |
 | Comando (`init`, `install`, `doctor`) | Probado en Windows | Probar en macOS y Linux |
 | npm (`npx agentesweb`) | No hecho | Cuenta de npm y quitar `"private": true`. Publicar es una acción pública |
-| `npx github:OWNER/REPO` | No probado | Publicar el repositorio |
+| `npx github:JCamro/frontend-web-agents` | No probado | Verificar la ejecución desde GitHub |
 
 ## 7. Limitaciones
 
@@ -267,7 +264,6 @@ El detalle con fechas está en `docs/CAMBIOS.md`.
 
 ## 9. Pendientes
 
-- Publicar el repositorio (hoy: 0 commits y sin remoto) y reemplazar `OWNER/REPO` en el README y este manual.
 - Probar una sesión real que cargue el plugin, y la instalación desde GitHub.
 - Probar los otros 11 agentes con un proyecto real y contenido real, y comprobar si la asignación de modelos rinde bien.
 - Probar en macOS, Linux y en otras herramientas además de Claude.

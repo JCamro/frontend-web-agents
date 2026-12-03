@@ -2,8 +2,6 @@
 
 Un kit para diseñar páginas web con agentes de IA: **12 agentes especializados** (uno por tarea), un método de diseño, skills de diseño que se instalan en cada proyecto **solo si hacen falta**, y un catálogo de herramientas. Funciona con proyectos nuevos y con proyectos que ya existen, sin importar el framework.
 
-> `OWNER/REPO` es el repositorio de GitHub donde se publica el kit. Reemplázalo por el tuyo.
-
 ## Requisitos
 
 - **Node 18 o más**, **git** e internet (la instalación baja skills de varios repositorios).
@@ -13,14 +11,21 @@ Un kit para diseñar páginas web con agentes de IA: **12 agentes especializados
 ## Instalar el kit (una vez por equipo)
 
 ```bash
-git clone https://github.com/OWNER/REPO.git
-cd REPO
+git clone https://github.com/JCamro/frontend-web-agents.git
+cd frontend-web-agents
 node cli.mjs init
 ```
 
 `init` copia los 12 agentes a `~/.claude/agents/` y guarda dónde clonaste el kit en `~/.claude/agentesweb.json`. Así los agentes encuentran el instalador sin ninguna ruta escrita a mano. Para actualizar el kit: `git pull` y `node cli.mjs init`.
 
-Más adelante se podrá usar `npx`. Si prefieres plugin, desde la carpeta que contiene el clon: `claude plugin marketplace add ./REPO` y `claude plugin install design-kit@agentesweb`.
+**Alternativa: plugin de Claude Code.** Después de clonar, desde la carpeta que contiene `frontend-web-agents/`, ejecuta:
+
+```bash
+claude plugin marketplace add ./frontend-web-agents
+claude plugin install design-kit@agentesweb
+```
+
+Elige `init` o el plugin, no ambos: instalar los dos duplica los agentes. El paquete no se distribuye en npm.
 
 ## Instalar en un proyecto
 
@@ -55,8 +60,9 @@ Por eso el instalador crea **solo la que necesitas**:
 | `.claude/agents/` | Los agentes `impeccable-*` (solo si instalaste `impeccable` para Claude) |
 | `.design/kit/` | Reglas, stack, catálogo y herramientas externas, más `install.json` con lo que se instaló |
 | `.design/` | Registro de instalación y versiones, brief, referencias y dirección |
+| `skills-lock.json` | Versiones de las skills instaladas con el instalador externo, si el perfil las incluye |
 
-Nada de diseño se instala a nivel global. Impeccable guarda un programa de apoyo en `~/.impeccable`, fuera del proyecto.
+Las skills del instalador se guardan en el proyecto. Los agentes de `init` quedan en `~/.claude/agents/` e Impeccable guarda su motor en `~/.impeccable`.
 
 ## Usar
 
@@ -64,7 +70,7 @@ Pide algo concreto: "crea una landing para una cafetería". El orden de trabajo 
 
 `design-brief` → `design-references` → `design-direction` → **tú apruebas** → `design-landing` o `design-saas-ui` → `design-motion` → `design-critic` → `design-audit` → `design-documenter`.
 
-Cada agente usa el modelo que mejor le va a su tarea (Opus, Sonnet o Haiku). Detalle completo en `docs/MANUAL.md`.
+Cada agente tiene un modelo asignado (Opus, Sonnet o Haiku). Consulta el [manual](docs/MANUAL.md) para ver la asignación y sus límites.
 
 ## Mantener actualizado
 
