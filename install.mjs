@@ -3,6 +3,7 @@
  * agentesweb project installer: installs only what the project needs.
  *
  *   node <kit-folder>/install.mjs [project-dir] [options]
+ *       project-dir defaults to the parent directory of the kit folder
  *
  * Options
  *   --profile minimal|create|full   what to install (default: create)
@@ -67,7 +68,7 @@ if (flags.help) {
   process.exit(0);
 }
 
-const project = path.resolve(positional[0] ?? process.cwd());
+const project = path.resolve(positional[0] ?? path.dirname(KIT));
 if (project === KIT) fail('run it from your project folder, or pass the project path. This is the kit folder.');
 if (!fs.existsSync(project) || !fs.statSync(project).isDirectory()) fail(`${project} is not a folder.`);
 

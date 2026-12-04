@@ -1,122 +1,127 @@
-# agentesWEB — kit de diseño web para asistentes de código
+# agentesWEB
 
-El kit reúne una metodología de diseño (`web-design`), skills reutilizables y 12 agentes especializados. Las **skills** se pueden compartir con varios CLI compatibles con `SKILL.md`; los **12 agentes del directorio `agents/` hoy son específicos de Claude Code**. En otros CLI se pueden usar las skills, pero no aparecen automáticamente esos 12 agentes.
+Kit de diseño web para asistentes de código: combina una metodología paso a paso, skills reutilizables y 12 agentes especializados para Claude Code. Las skills también se pueden instalar en otros CLI compatibles; los 12 agentes fuente todavía no son portables fuera de Claude Code.
 
-## Compatibilidad
+## Qué incluye
 
-| Herramienta | Skills del proyecto | 12 agentes del kit |
-|---|---|---|
-| Claude Code | Sí, en `.claude/skills/` o mediante el plugin | Sí, mediante `init` o el plugin |
-| OpenCode | Sí, en `.agents/skills/` | No; requiere definiciones adaptadas a OpenCode |
-| Gemini CLI | Sí, en `.agents/skills/` | No; requiere definiciones adaptadas a Gemini CLI |
-| Antigravity CLI | Sí, en `.agents/skills/` | No; requiere definiciones adaptadas a Antigravity |
-| Hermes Agent | Sí, como skills del proyecto; hay que confiar en el repositorio | No se proporciona un paquete de agentes Hermes |
-| Otros CLI compatibles con Agent Skills | Puede funcionar si reconocen `.agents/skills/` | No garantizado |
+- **`web-design`**: guía desde el brief y las referencias hasta la dirección, la construcción, la crítica y la documentación. La construcción empieza después de que la persona aprueba la dirección.
+- **Skills complementarias**: `impeccable`, `frontend-design`, `emil-design-eng` y, en el perfil `full`, `modern-web-guidance`.
+- **12 agentes `design-*`** para las etapas del proceso. Sus definiciones y el comando `init` son específicos de Claude Code.
+- **Guías del kit**: reglas generales, catálogo de herramientas, recomendaciones de stack e instrucciones para herramientas externas.
 
-Los archivos fuente de `agents/` usan el formato de Claude Code. No copies esos archivos a otro CLI esperando que conserve sus modelos, permisos, herramientas o invocación. La compatibilidad de una skill tampoco garantiza que todas las herramientas externas que menciona estén instaladas.
+## Instalación
 
-## Requisitos
+Requisitos: Node.js 18+, Git e internet para descargar las skills complementarias.
 
-- Node.js 18 o superior, Git e internet para instalar las skills de terceros.
-- Para usar los agentes y el plugin: Claude Code.
-- El instalador se probó en Windows; macOS y Linux todavía no se probaron.
-
-## Instalar las skills en un proyecto
-
-Clona el kit y ejecuta el instalador desde su carpeta. Reemplaza `<ruta-al-proyecto>` por la ruta del proyecto donde vas a trabajar:
+Clona el kit y ejecuta el instalador desde su carpeta:
 
 ```bash
 git clone https://github.com/JCamro/frontend-web-agents.git
 cd frontend-web-agents
-node cli.mjs install <ruta-al-proyecto> --profile create --harness agents
+node cli.mjs install
 ```
 
-`--harness agents` instala las skills en `.agents/skills/`, la ubicación compartida por los CLI de la tabla. Para un proyecto que usarás **solo con Claude Code**, cambia la opción por `--harness claude`; para ambos grupos, usa `--harness all`.
-
-El instalador usa `auto` si omites `--harness`. En un proyecto nuevo, `auto` elige Claude, así que especifica `--harness agents` cuando quieras compartir las skills con otros CLI. No ejecutes `install` en el propio clon del kit: `<ruta-al-proyecto>` debe apuntar al proyecto en el que vas a diseñar.
-
-### Elegir un perfil
-
-| Perfil | Incluye | Para qué |
-|---|---|---|
-| `minimal` | `web-design`, `impeccable` | Pulir o revisar una interfaz existente |
-| `create` (predeterminado) | `minimal` + `frontend-design`, `emil-design-eng` | Crear o rediseñar una interfaz |
-| `full` | `create` + `modern-web-guidance` | Añadir guías de APIs web modernas; es un perfil más pesado y muestra alertas de seguridad |
-
-Para cambiar el proyecto de ejemplo a un perfil mínimo:
+Sin argumentos, instala las skills en **la carpeta que contiene el clon**. `create` es el perfil predeterminado. `auto` elige la carpeta de skills según las señales del proyecto. Para instalar en otro proyecto, pasa su ruta:
 
 ```bash
-node cli.mjs install <ruta-al-proyecto> --profile minimal --harness agents
+node cli.mjs install ../mi-proyecto
 ```
 
-También puedes instalar skills concretas con `--skills web-design,impeccable` o sumar una con `--add modern-web-guidance`. Consulta `node cli.mjs --help` para todas las opciones.
+Si usarás OpenCode, Gemini CLI, Antigravity o Hermes y el instalador no detecta el harness automáticamente, agrega `--harness agents`:
 
-## Usar el kit
+```bash
+node cli.mjs install --harness agents
+```
 
-Abre el **proyecto instalado** en tu CLI y pide que use la skill `web-design` para crear, rediseñar u organizar una interfaz. Por ejemplo:
+No hace falta escribir `--profile create`: es el valor predeterminado. Para usar otro perfil:
 
-> Usa la skill web-design para crear una landing de una cafetería. Primero prepara el brief, busca referencias y presenta la dirección para que la apruebe antes de construir. No inventes contenido.
+| Perfil | Incluye | Recomendado para |
+|---|---|---|
+| `minimal` | `web-design`, `impeccable` | Revisar o pulir una interfaz existente |
+| `create` | `minimal`, `frontend-design`, `emil-design-eng` | Crear o rediseñar una interfaz |
+| `full` | `create`, `modern-web-guidance` | Añadir guías de APIs web modernas; descarga más contenido y muestra alertas de seguridad |
 
-La metodología avanza por etapas: brief → referencias → dirección → **aprobación de la dirección** → construcción → crítica → ajustes → documentación. En un CLI distinto de Claude, un solo agente sigue esa metodología usando la skill; eso no equivale a invocar cada uno de los 12 agentes especializados.
+Ejemplo: `node cli.mjs install <ruta-al-proyecto> --profile minimal`.
 
-Según el CLI, puedes verificar o cargar la skill desde su interfaz:
+## Dónde se instala
 
-- **OpenCode:** comprueba la lista de skills y menciona `@web-design` en tu pedido.
-- **Gemini CLI:** usa `/skills list`; después pídele que aplique `web-design`.
-- **Antigravity CLI:** consulta `/skills` y selecciona o pide que aplique `web-design`.
-- **Hermes Agent:** dentro del proyecto ejecuta `hermes skills trust`, confirma la carga de la skill y usa `/web-design` o menciónala en el pedido. No confíes en repositorios que no hayas revisado.
+El comando `install` coloca las **skills y los archivos del kit en el proyecto**. No instala los 12 agentes:
 
-La sintaxis de activación puede cambiar entre herramientas; consulta su documentación si el comando no está disponible.
+| Ruta | Contenido |
+|---|---|
+| `.agents/skills/` o `.claude/skills/` | Skills elegidas para el CLI |
+| `.design/kit/` | Guías, catálogo y registro de lo instalado |
+| `.design/` | Brief, referencias, dirección y documentos del proceso |
+| `skills-lock.json` | Versiones de las skills externas, cuando corresponda |
 
-### Claude Code: agentes especializados
-
-Para instalar los 12 agentes globalmente, desde el clon del kit:
+El comando `init` tiene otro propósito: copia los **12 agentes de Claude Code globalmente** en `~/.claude/agents/`, para que estén disponibles en tus proyectos:
 
 ```bash
 node cli.mjs init
 ```
 
-Esto los copia a `~/.claude/agents/`. Abre Claude Code en el proyecto instalado y pide, por ejemplo, que use `design-brief`; para el flujo completo, continúa con `design-references` y `design-direction`. **Aprobá la dirección antes de pedir la construcción.**
+En resumen: **`install` = skills en el proyecto; `init` = agentes de Claude en tu usuario.** No ejecutes `init` esperando instalar el kit dentro del proyecto. Impeccable también guarda su motor de apoyo en `~/.impeccable`.
 
-Como alternativa, instala el plugin de Claude Code en vez de ejecutar `init`:
+Si prefieres el plugin de Claude Code, puedes instalarlo desde la carpeta que contiene el clon:
 
 ```bash
 claude plugin marketplace add ./frontend-web-agents
 claude plugin install design-kit@agentesweb
 ```
 
-Con el plugin puedes usar `/design-kit:install`, `/design-kit:update` y `/design-kit:doctor`. Elige el plugin **o** `init`: usar ambos instala dos copias de los agentes. El paquete no se distribuye en npm.
+Usa el plugin **o** `node cli.mjs init`, no ambos, para evitar duplicar los agentes.
+
+## Cómo se usa
+
+Abre en tu CLI el proyecto donde instalaste las skills y pide que aplique `web-design`. Por ejemplo:
+
+> Usa la skill web-design para crear una landing. Primero prepara el brief, busca referencias y presenta la dirección para que la apruebe antes de construir. No inventes contenido.
+
+En otros CLI, el asistente sigue la metodología de la skill, pero **no invoca automáticamente los 12 agentes de Claude Code**. Para llamar esos agentes por separado, usa Claude Code después de ejecutar `node cli.mjs init`; por ejemplo, empieza con `design-brief` y continúa con `design-references` y `design-direction`.
+
+| CLI | Cómo comprobar o cargar la skill |
+|---|---|
+| OpenCode | Comprueba las skills disponibles y menciona `@web-design` |
+| Gemini CLI | `/skills list`; luego solicita `web-design` |
+| Antigravity CLI | `/skills`; luego selecciona o solicita `web-design` |
+| Hermes Agent | Ejecuta `hermes skills trust` dentro del proyecto y luego usa `/web-design` |
+
+La disponibilidad y sintaxis pueden variar según la herramienta. Confirma que la skill figure en el CLI antes de usarla. Solo confía en repositorios cuyo contenido hayas revisado.
+
+## Compatibilidad
+
+| Herramienta | Skills del proyecto | 12 agentes fuente |
+|---|---|---|
+| Claude Code | Sí | Sí, con `init` |
+| OpenCode | Sí, mediante `.agents/skills/` | No; requiere definiciones adaptadas |
+| Gemini CLI | Sí, mediante `.agents/skills/` | No; requiere definiciones adaptadas |
+| Antigravity CLI | Sí, mediante `.agents/skills/` | No; requiere definiciones adaptadas |
+| Hermes Agent | Sí, desde skills del proyecto confiable | No se incluye un paquete de agentes Hermes |
+
+Las skills pueden mencionar herramientas externas que debes instalar por separado. Refero y 21st MCP requieren cuenta o clave; el kit no crea cuentas ni guarda credenciales. La instalación se probó en Windows; macOS y Linux no se han probado.
 
 ## Actualizar y comprobar
 
-Desde el clon del kit:
+Desde el clon del kit; si se omite la ruta, actualiza la carpeta que lo contiene:
 
 ```bash
 git pull
-node cli.mjs install <ruta-al-proyecto> --profile create --harness agents
-node cli.mjs doctor <ruta-al-proyecto>
+node cli.mjs install
+node cli.mjs doctor ..
 ```
 
-Elige el mismo perfil y harness que usa el proyecto. En Claude Code, actualiza también sus agentes con `node cli.mjs init` si los instalaste de esa forma.
+`install` actualiza por defecto la carpeta que contiene el clon; `doctor` recibe `..` para comprobar esa misma carpeta. Si instalaste en otro proyecto, indica esa ruta en ambos comandos. Usa las mismas opciones de perfil y harness que al instalar. Si instalaste los agentes globales de Claude Code, actualízalos con `node cli.mjs init`.
 
-## Qué se instala
+## Carpetas del repositorio
 
-| Ruta | Contenido |
+| Ruta | Qué contiene |
 |---|---|
-| `.agents/skills/` o `.claude/skills/` | Skills del perfil elegido |
-| `.design/kit/` | Reglas, stack, catálogo, herramientas externas y registro de instalación |
-| `.design/` | Brief, referencias, dirección y otros documentos del proceso |
-| `skills-lock.json` | Versiones de skills externas, cuando corresponde |
-| `~/.claude/agents/` | Los 12 agentes fuente, solo si ejecutaste `init` |
+| `agents/` | Definiciones fuente de los 12 agentes para Claude Code |
+| `skills/` | Skill `web-design`, fases, checklist, plantillas y comandos del plugin |
+| `.claude-plugin/` | Manifiestos del plugin y marketplace de Claude Code |
+| `cli.mjs`, `install.mjs` | Comandos para agentes, skills y diagnóstico |
+| `AGENTS.md`, `STACK.md` | Reglas del kit y recomendaciones de stack |
+| `CATALOGO.md`, `HERRAMIENTAS-EXTERNAS.md` | Herramientas, estado, licencias e instalación |
+| `docs/` | Manual, pruebas del instalador y registro de cambios |
 
-Impeccable también guarda su motor en `~/.impeccable`. Refero y 21st MCP requieren cuenta o clave: el kit no crea cuentas ni escribe credenciales.
-
-## Más información
-
-- [Manual completo](docs/MANUAL.md)
-- [Catálogo de herramientas](CATALOGO.md)
-- [Stack recomendado](STACK.md)
-- [Herramientas externas](HERRAMIENTAS-EXTERNAS.md)
-- [Pruebas y limitaciones conocidas](docs/PRUEBA-INSTALADOR.md)
-
-El kit y su instalador se probaron en Windows con Claude Code. La lectura de las skills por otros CLI depende de sus convenciones documentadas; no significa que la instalación ni el flujo completo se hayan probado en cada uno.
+Para ver todas las opciones: `node cli.mjs` o `node cli.mjs install --help`. Consulta el [manual](docs/MANUAL.md) para detalles y limitaciones.

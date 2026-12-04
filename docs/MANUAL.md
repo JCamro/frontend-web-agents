@@ -104,7 +104,7 @@ El agente `design-installer`:
 4. Te devuelve la pregunta sobre herramientas opcionales, qué se omitió y cómo añadirlo.
 5. Escribe `.design/installed.md`.
 
-Sin agente: `node cli.mjs install <proyecto> --profile minimal`. No verifica ni escribe el registro: para eso usa el agente.
+Sin agente: `node cli.mjs install --profile minimal`. Si se omite la ruta del proyecto, el instalador usa la carpeta que contiene el clon del kit. No verifica ni escribe el registro de diseño: para eso usa el agente.
 
 ### 4.3 Qué queda instalado
 

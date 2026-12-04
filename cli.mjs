@@ -3,7 +3,7 @@
  * agentesweb: one command for the design kit.
  *
  *   agentesweb init [--to <dir>] [--dry-run]   copy the design-* agents to ~/.claude/agents
- *   agentesweb install [project] [options]     install what the project needs (see install.mjs --help)
+ *   agentesweb install [project] [options]     install in the kit's parent by default (see install.mjs --help)
  *   agentesweb doctor [project] [--plugin]     check the setup (no network)
  *
  * Run it from the kit folder with:  node cli.mjs <command>
@@ -139,7 +139,8 @@ if (!commands[command]) {
 
 Usage:
   agentesweb init [--to <dir>] [--dry-run]   copy the design-* agents to ~/.claude/agents
-  agentesweb install [project] [options]     install what the project needs: --profile minimal|create|full,
+  agentesweb install [project] [options]     target defaults to the kit's parent directory:
+                                             --profile minimal|create|full,
                                              --skills a,b  --add a  --harness claude|agents|all|auto
   agentesweb doctor [project] [--plugin]     check the setup (no network)
 
