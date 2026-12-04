@@ -85,15 +85,15 @@ Abre Claude Code en la carpeta del proyecto y pide "instala el kit de diseño" (
 
 El número de `minimal` se midió en una instalación real. Los de `create` y `full` se calculan sumando lo medido de cada skill (2, 1 y 215 archivos). Antes se instalaba todo en las dos carpetas: 590 archivos. Las opciones `--add <skill>` y `--skills a,b` permiten una lista exacta.
 
-**Para qué herramienta.** Cada herramienta lee su propia carpeta. Claude Code solo lee `.claude/skills/` (verificado en su documentación). Codex, OpenCode, Antigravity, Gemini CLI y GitHub Copilot leen `.agents/skills/`. No hay una carpeta única para todas. El instalador crea solo la que hace falta:
+**Para qué herramienta.** Cada herramienta lee su propia carpeta. Claude Code solo lee `.claude/skills/` (verificado en su documentación). Codex, OpenCode, Antigravity, Gemini CLI y GitHub Copilot leen `.agents/skills/`. No hay una carpeta única para todas. En cada instalación interactiva, el instalador pregunta qué CLI se usará y guarda la selección en `.design/kit/install.json`:
 
-| El proyecto tiene | Se crea |
+| Selección | Se crea |
 |---|---|
-| Nada de lo siguiente (proyecto nuevo), o `.claude/` o `CLAUDE.md` | Solo `.claude/skills/` |
-| `.agents/`, `AGENTS.md`, `.codex`, `.gemini`, `.opencode` o instrucciones de Copilot | Solo `.agents/skills/` |
-| Señales de las dos | Las dos |
+| Claude Code | Solo `.claude/skills/` |
+| Un CLI compatible con `.agents/skills/` | Solo `.agents/skills/` |
+| Varios CLI que incluyen Claude y otro compatible | Las dos |
 
-Se puede forzar con `--harness claude|agents|all`. Antes se instalaban siempre las dos carpetas: era una decisión heredada, no una necesidad.
+En automatizaciones, se puede omitir la pregunta indicando la herramienta exacta con `--cli <id>` (por ejemplo, `--cli antigravity`) y su destino con `--harness claude|agents|all`.
 
 **Unificar con enlaces simbólicos** (una copia real y la otra apuntando a ella) es posible, pero no se implementó: en Windows pueden pedir permisos especiales, y si el proyecto se sube a git los enlaces se rompen en equipos sin soporte. Con una sola herramienta no hace falta.
 
@@ -104,7 +104,7 @@ El agente `design-installer`:
 4. Te devuelve la pregunta sobre herramientas opcionales, qué se omitió y cómo añadirlo.
 5. Escribe `.design/installed.md`.
 
-Sin agente: `node cli.mjs install --profile minimal`. Si se omite la ruta del proyecto, el instalador usa la carpeta que contiene el clon del kit. No verifica ni escribe el registro de diseño: para eso usa el agente.
+Sin agente: `node cli.mjs install --profile minimal`. El instalador pregunta qué CLI se usará; si se omite la ruta del proyecto, instala en la carpeta que contiene el clon del kit. No verifica ni escribe el registro de diseño: para eso usa el agente.
 
 ### 4.3 Qué queda instalado
 

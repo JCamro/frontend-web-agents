@@ -21,19 +21,19 @@ cd frontend-web-agents
 node cli.mjs install
 ```
 
-Sin argumentos, instala las skills en **la carpeta que contiene el clon**. `create` es el perfil predeterminado. `auto` elige la carpeta de skills según las señales del proyecto. Para instalar en otro proyecto, pasa su ruta:
+Sin argumentos, instala las skills en **la carpeta que contiene el clon** y pregunta qué CLI las usará. `create` es el perfil predeterminado. Elige Claude Code para `.claude/skills/`, un CLI compatible con Agent Skills para `.agents/skills/`, o varios CLI para ambas carpetas. La elección queda registrada en `.design/kit/install.json`. Para instalar en otro proyecto, pasa su ruta:
 
 ```bash
 node cli.mjs install ../mi-proyecto
 ```
 
-Si usarás OpenCode, Gemini CLI, Antigravity o Hermes y el instalador no detecta el harness automáticamente, agrega `--harness agents`:
+Para automatización o uso sin terminal interactiva, puedes seleccionar el CLI y su destino sin mostrar la pregunta:
 
 ```bash
-node cli.mjs install --harness agents
+node cli.mjs install --cli antigravity
 ```
 
-No hace falta escribir `--profile create`: es el valor predeterminado. Para usar otro perfil:
+`--cli` acepta `claude-code`, `opencode`, `codex`, `gemini-cli`, `antigravity`, `github-copilot`, `hermes`, `other` o `multiple`. También puedes elegir directamente el destino con `--harness agents` (`.agents/skills/`), `--harness claude` (`.claude/skills/`) o `--harness all` (ambas carpetas). Al indicar `--cli` o `--harness`, se omite la pregunta. No hace falta escribir `--profile create`: es el valor predeterminado. Para usar otro perfil:
 
 | Perfil | Incluye | Recomendado para |
 |---|---|---|

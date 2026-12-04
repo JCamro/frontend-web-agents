@@ -12,11 +12,13 @@
  *       full     create + modern-web-guidance                everything the kit offers
  *   --skills a,b,c                  exact list (overrides --profile). web-design is always included
  *   --add a,b                       extra skills on top of the profile
- *   --harness claude|agents|all|auto   which tools will read the skills (default: auto)
+ *   --harness claude|agents|all|auto   select a target without the interactive CLI question
  *       claude   .claude/skills          (Claude Code reads only this folder)
  *       agents   .agents/skills          (Codex, OpenCode, Antigravity, Gemini CLI, GitHub Copilot)
  *       all      both folders
- *       auto     detect from the project; a new project gets claude
+ *       auto     ask which CLI will use the skills (default)
+ *   --cli <id>                       select without prompting: claude-code|opencode|codex|
+ *                                    gemini-cli|antigravity|github-copilot|hermes|other|multiple
  *   --help
  *
  * Skills: web-design (this kit), impeccable (pbakaus/impeccable, no hooks), emil-design-eng
@@ -30,6 +32,7 @@
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 
 const KIT = path.dirname(fileURLToPath(import.meta.url));
@@ -41,10 +44,54 @@ const PROFILES = {
   full: ALL_SKILLS,
 };
 const OTHER_TOOLS = ['codex', 'opencode', 'antigravity', 'gemini-cli', 'github-copilot'];
+const CLI_CHOICES = [
+  { id: 'claude-code', name: 'Claude Code', harness: 'claude' },
+  { id: 'opencode', name: 'OpenCode', harness: 'agents' },
+  { id: 'codex', name: 'Codex', harness: 'agents' },
+  { id: 'gemini-cli', name: 'Gemini CLI', harness: 'agents' },
+  { id: 'antigravity', name: 'Antigravity (agy)', harness: 'agents' },
+  { id: 'github-copilot', name: 'GitHub Copilot', harness: 'agents' },
+  { id: 'hermes', name: 'Hermes Agent', harness: 'agents' },
+  { id: 'other', name: 'Other CLI compatible with .agents/skills/', harness: 'agents' },
+  { id: 'multiple', name: 'Multiple CLIs (Claude Code and another CLI)', harness: 'all' },
+];
 
 function fail(message) {
   console.error(`install: ${message}`);
   process.exit(1);
+}
+
+async function askCli() {
+  const prompt = createInterface({ input: process.stdin, output: process.stdout });
+  console.log('Which CLI will use the installed skills?');
+  CLI_CHOICES.forEach((choice, index) => console.log(`  ${index + 1}. ${choice.name}`));
+
+  try {
+    while (true) {
+      const answer = await new Promise((resolve, reject) => {
+        const onLine = (line) => {
+          cleanup();
+          resolve(line);
+        };
+        const onClose = () => {
+          cleanup();
+          reject(new Error('input closed'));
+        };
+        const cleanup = () => {
+          prompt.removeListener('line', onLine);
+          prompt.removeListener('close', onClose);
+        };
+        prompt.once('line', onLine);
+        prompt.once('close', onClose);
+        process.stdout.write('Select a number: ');
+      }).catch(() => fail('no CLI selection received; rerun with --harness claude|agents|all for non-interactive use'));
+      const index = Number(answer.trim()) - 1;
+      if (Number.isInteger(index) && index >= 0 && index < CLI_CHOICES.length) return CLI_CHOICES[index];
+      console.log(`Choose a number from 1 to ${CLI_CHOICES.length}.`);
+    }
+  } finally {
+    prompt.close();
+  }
 }
 
 // --- arguments -------------------------------------------------------------------------------
@@ -108,7 +155,13 @@ function detectHarness() {
 }
 const requested = flags.harness && flags.harness !== true ? flags.harness : 'auto';
 if (!['claude', 'agents', 'all', 'auto'].includes(requested)) fail(`unknown harness: ${requested}. Available: claude, agents, all, auto`);
-const harness = requested === 'auto' ? detectHarness() : requested;
+const explicitCli = flags.cli ? CLI_CHOICES.find((choice) => choice.id === flags.cli) : null;
+if (flags.cli && !explicitCli) fail(`unknown CLI: ${flags.cli}. Run install without --cli to see the choices.`);
+if (explicitCli && requested !== 'auto' && explicitCli.harness !== requested) {
+  fail(`--cli ${explicitCli.id} uses harness ${explicitCli.harness}, not ${requested}`);
+}
+const selectedCli = explicitCli ?? (requested === 'auto' ? await askCli() : null);
+const harness = selectedCli?.harness ?? requested;
 const useClaude = harness !== 'agents';
 const useOthers = harness !== 'claude';
 const skillDirs = [...(useClaude ? ['.claude/skills'] : []), ...(useOthers ? ['.agents/skills'] : [])];
@@ -136,7 +189,15 @@ function copyKitDocs() {
   fs.mkdirSync(dest, { recursive: true });
   for (const file of KIT_DOCS) fs.copyFileSync(path.join(KIT, file), path.join(dest, file));
   fs.writeFileSync(path.join(dest, 'KIT-VERSION'), `${kitVersion}\n`);
-  const record = { kit: kitVersion, profile: profileName, skills, harness, skillDirs, installedAt: new Date().toISOString() };
+  const record = {
+    kit: kitVersion,
+    profile: profileName,
+    skills,
+    cli: selectedCli?.id ?? null,
+    harness,
+    skillDirs,
+    installedAt: new Date().toISOString(),
+  };
   fs.writeFileSync(path.join(dest, 'install.json'), `${JSON.stringify(record, null, 2)}\n`);
 }
 
@@ -158,7 +219,8 @@ console.log(`Installing into ${project}`);
 console.log(`  profile : ${profileName}${flags.add ? ` + ${flags.add}` : ''}`);
 console.log(`  skills  : ${skills.join(', ')}`);
 console.log(`  skipped : ${ALL_SKILLS.filter((s) => !skills.includes(s)).join(', ') || '(none)'}`);
-console.log(`  tools   : ${harness}${requested === 'auto' ? ' (detected)' : ''} -> ${skillDirs.join(', ')}`);
+console.log(`  cli     : ${selectedCli?.name ?? (harness === 'all' ? 'Multiple CLI groups' : harness)}`);
+console.log(`  tools   : ${harness}${selectedCli ? ' (selected)' : ''} -> ${skillDirs.join(', ')}`);
 console.log('  change it with --profile, --skills, --add or --harness (see --help)\n');
 
 let failed = 0;

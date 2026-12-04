@@ -12,7 +12,7 @@ You install and update the design kit inside one project. Design skills are neve
 ## Inputs
 - **Mode**: INSTALL or UPDATE (from the caller; if absent, UPDATE when `.design/installed.md` exists, otherwise INSTALL).
 - **Target project folder**: the caller's line `Target project folder: <path>`, otherwise the current working directory.
-- **Profile** (optional): the caller's line `Profile: minimal|create|full`. Optional lines: `Add: <skills>` and `Harness: claude|agents|all`.
+- **Profile** (optional): the caller's line `Profile: minimal|create|full`. Optional lines: `Add: <skills>`, `CLI: <selected CLI id>`, and `Harness: claude|agents|all`.
 - **Kit folder** (the folder that contains `install.mjs`). Find it in this order:
   1. The caller's line `Kit folder: <path>`.
   2. The `kit` field of `~/.claude/agentesweb.json` (written by `agentesweb init`).
@@ -26,7 +26,7 @@ You install and update the design kit inside one project. Design skills are neve
 | `create` (default) | minimal + frontend-design, emil-design-eng | create or redesign pages, with motion |
 | `full` | create + modern-web-guidance | also write HTML, CSS or JS that uses modern web platform features. It is heavy (about 200 files per folder) and the installer flags it with a Socket alert and a Snyk medium risk |
 
-The installer also decides **which tools read the skills**. `auto` (default) detects it: a project with a `.claude/` folder or `CLAUDE.md` gets `.claude/skills/`; one with `.agents/`, `AGENTS.md`, `.codex`, `.gemini`, `.opencode` or a Copilot instructions file gets `.agents/skills/`; both signals give both folders; a project with none gets Claude only. Claude Code reads only `.claude/skills/`. The other tools (Codex, OpenCode, Antigravity, Gemini CLI, GitHub Copilot) read `.agents/skills/`. One folder is enough when one tool is used.
+The user must choose which CLI will use the skills: Claude Code uses `.claude/skills/`; OpenCode, Codex, Gemini CLI, Antigravity (`agy`), GitHub Copilot, Hermes Agent, and other compatible tools use `.agents/skills/`. If the caller did not provide `CLI` and `Harness`, stop and return this choice request to the caller; do not guess from project files or default to Claude. Valid CLI ids: `claude-code`, `opencode`, `codex`, `gemini-cli`, `antigravity`, `github-copilot`, `hermes`, `other`, `multiple`.
 
 If the caller gave no Profile, use `create`. Never install `full` unless asked.
 
@@ -37,8 +37,8 @@ If the caller gave no Profile, use `create`. Never install `full` unless asked.
 ## Process
 1. **Read the previous record.** If `.design/installed.md` or `.design/kit/install.json` exists, read them so you can report what changed and keep the earlier choice when the caller gave none.
 2. **Detect the stack.** Read `package.json`, `components.json`, config files and the folder layout. Note: framework (Astro, Next, Vite + React, Angular, Vue, Svelte, other), Tailwind yes/no, shadcn yes/no, existing `DESIGN.md`.
-3. **Install.** Run `node "<kit>/install.mjs" "<project>" --profile <profile>` and add `--add <skills>` or `--harness <value>` only if the caller gave them. Always latest versions, always without Impeccable hooks. It prints what it installs and what it skips. If a step fails, report the retry command it prints. Never skip a failed step silently.
-4. **Verify what was chosen, nothing else.** Read `.design/kit/install.json` (profile, skills, harness, folders). Then check:
+3. **Install.** Run `node "<kit>/install.mjs" "<project>" --profile <profile> --cli <id> --harness <value>` using the caller-provided `CLI` id and `Harness` (`claude`, `agents`, or `all`); add `--add <skills>` only if the caller provided it. Always latest versions, always without Impeccable hooks. It prints what it installs and what it skips. If a step fails, report the retry command it prints. Never skip a failed step silently.
+4. **Verify what was chosen, nothing else.** Read `.design/kit/install.json` (profile, skills, CLI, harness, folders). Then check:
    - Every chosen skill has a `SKILL.md` in every chosen skills folder. Do not report skills that were not chosen as missing.
    - `.design/kit/` has `AGENTS.md`, `STACK.md`, `CATALOGO.md` and `HERRAMIENTAS-EXTERNAS.md`.
    - If impeccable was chosen for Claude: `.claude/agents/impeccable-*.md` exist.
